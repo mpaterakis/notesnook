@@ -36,7 +36,7 @@ public class NotePreviewWidget extends AppWidgetProvider {
         }
 
         views.setTextViewText(R.id.widget_title, note.getTitle());
-        views.setTextViewText(R.id.widget_body, note.getHeadline());
+        views.setTextViewText(R.id.widget_body, WidgetUtils.getWidgetBody(note));
         // Once the user shrinks the widget down to a single row there is no room for the preview
         // text, and a clipped half-line of it looks like a rendering glitch.
         views.setViewVisibility(R.id.widget_body,

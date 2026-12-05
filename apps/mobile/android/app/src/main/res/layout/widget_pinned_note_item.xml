@@ -21,8 +21,6 @@
         android:layout_height="wrap_content"
         android:textColor="@color/text"
         android:textSize="13sp"
-        android:maxLines="2"
-        android:ellipsize="end"
         android:layout_marginTop="2dp" />
 
 </LinearLayout>

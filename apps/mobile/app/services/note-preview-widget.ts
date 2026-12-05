@@ -20,6 +20,7 @@ import { Note } from "@notesnook/core";
 import { db } from "../common/database";
 import { NotesnookModule } from "../utils/notesnook-module";
 import { Platform } from "react-native";
+import { getWidgetBody } from "./widget-note-body";
 
 let timer: NodeJS.Timeout;
 export const NotePreviewWidget = {
@@ -32,7 +33,10 @@ export const NotePreviewWidget = {
         const newNote = await db.notes.note(id);
         if (!newNote) continue;
 
-        NotesnookModule.updateWidgetNote(id, JSON.stringify(newNote));
+        NotesnookModule.updateWidgetNote(id, JSON.stringify({
+          ...newNote,
+          widgetBody: await getWidgetBody(newNote)
+        }));
       }
       // Redraw from the widgets that actually exist rather than only the ones we
       // have notes for. After app data is cleared there are none, and the widgets
@@ -43,7 +47,10 @@ export const NotePreviewWidget = {
   updateNote: async (id: string, note: Note) => {
     if (Platform.OS !== "android") return;
     if (id && (await NotesnookModule.hasWidgetNote(id))) {
-      NotesnookModule.updateWidgetNote(id, JSON.stringify(note));
+      NotesnookModule.updateWidgetNote(id, JSON.stringify({
+        ...note,
+        widgetBody: await getWidgetBody(note)
+      }));
     }
   }
 };

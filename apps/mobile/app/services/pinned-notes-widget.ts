@@ -20,6 +20,7 @@ import { strings } from "@notesnook/intl";
 import { db } from "../common/database";
 import { NotesnookModule } from "../utils/notesnook-module";
 import { Platform } from "react-native";
+import { getWidgetBody } from "./widget-note-body";
 
 let timer: NodeJS.Timeout;
 
@@ -43,13 +44,14 @@ export const PinnedNotesWidget = {
           sortDirection: "desc"
         };
         const pinnedNotes = await db.notes.pinned.items(undefined, sortOptions);
-        const payload = (pinnedNotes || []).map((note) => ({
+        const payload = await Promise.all((pinnedNotes || []).slice(0, 50).map(async (note) => ({
           id: note.id,
           title: note.title || strings.untitledNote(),
           headline: note.headline || "",
+          widgetBody: await getWidgetBody(note),
           dateEdited: note.dateEdited,
           pinned: true
-        }));
+        })));
 
         NotesnookModule.setString(
           "appPreview",

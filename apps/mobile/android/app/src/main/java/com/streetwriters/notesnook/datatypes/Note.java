@@ -6,6 +6,7 @@ import androidx.annotation.Keep;
 public class Note extends BaseItem {
 private String title;
 private String headline;
+private java.util.List<WidgetLine> widgetBody;
 private String contentId;
 private Boolean locked;
 private boolean pinned;
@@ -33,6 +34,10 @@ public String getHeadline() {
 
 public void setHeadline(String headline) {
     this.headline = headline;
+}
+
+public java.util.List<WidgetLine> getWidgetBody() {
+    return widgetBody;
 }
 
 public String getContentId() {

@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.text.SpannableStringBuilder;
+import android.text.style.StrikethroughSpan;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.format.DateUtils;
@@ -17,6 +19,7 @@ import android.widget.RemoteViews;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.streetwriters.notesnook.datatypes.Note;
+import com.streetwriters.notesnook.datatypes.WidgetLine;
 import com.streetwriters.notesnook.datatypes.Reminder;
 
 import java.util.ArrayList;
@@ -228,9 +231,9 @@ public class WidgetUtils {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_pinned_note_item);
 
         views.setTextViewText(R.id.note_title, note.getTitle());
-        String headline = note.getHeadline();
-        if (headline != null && !headline.isEmpty()) {
-            views.setTextViewText(R.id.note_body, headline);
+        CharSequence body = getWidgetBody(note);
+        if (body.length() > 0) {
+            views.setTextViewText(R.id.note_body, body);
             views.setViewVisibility(R.id.note_body, View.VISIBLE);
         } else {
             views.setViewVisibility(R.id.note_body, View.GONE);
@@ -242,6 +245,24 @@ public class WidgetUtils {
         fillInIntent.putExtra(NotePreviewWidget.OpenNoteId, note.getId());
         views.setOnClickFillInIntent(R.id.pinned_note_item_btn, fillInIntent);
         return views;
+    }
+
+    static CharSequence getWidgetBody(Note note) {
+        List<WidgetLine> lines = note.getWidgetBody();
+        if (lines == null) return note.getHeadline() == null ? "" : note.getHeadline();
+        SpannableStringBuilder body = new SpannableStringBuilder();
+        for (WidgetLine line : lines) {
+            if (line == null || line.getText() == null || line.getText().isEmpty()) continue;
+            if (body.length() > 0) body.append('\n');
+            if (line.getMarker() != null) body.append(line.getMarker());
+            int start = body.length();
+            body.append(line.getText());
+            if (line.isChecked()) {
+                body.setSpan(new StrikethroughSpan(), start, body.length(),
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+        }
+        return body;
     }
 
     /**
