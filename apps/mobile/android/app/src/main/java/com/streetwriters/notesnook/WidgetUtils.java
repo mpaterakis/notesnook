@@ -9,6 +9,12 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.text.SpannableStringBuilder;
 import android.text.style.StrikethroughSpan;
+import android.text.style.StyleSpan;
+import android.text.style.UnderlineSpan;
+import android.text.style.SuperscriptSpan;
+import android.text.style.SubscriptSpan;
+import android.text.style.RelativeSizeSpan;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.format.DateUtils;
@@ -20,6 +26,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.streetwriters.notesnook.datatypes.Note;
 import com.streetwriters.notesnook.datatypes.WidgetLine;
+import com.streetwriters.notesnook.datatypes.WidgetStyle;
 import com.streetwriters.notesnook.datatypes.Reminder;
 
 import java.util.ArrayList;
@@ -257,6 +264,36 @@ public class WidgetUtils {
             if (line.getMarker() != null) body.append(line.getMarker());
             int start = body.length();
             body.append(line.getText());
+            if (line.getStyles() != null) {
+                for (WidgetStyle style : line.getStyles()) {
+                    int from = Math.max(0, Math.min(line.getText().length(), style.getStart()));
+                    int to = Math.max(0, Math.min(line.getText().length(), style.getEnd()));
+                    if (to <= from) continue;
+                    if (style.isBold()) {
+                        body.setSpan(new StyleSpan(Typeface.BOLD), start + from, start + to,
+                                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    }
+                    if (style.isItalic()) {
+                        body.setSpan(new StyleSpan(Typeface.ITALIC), start + from, start + to,
+                                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    }
+                    if (style.isUnderline()) {
+                        body.setSpan(new UnderlineSpan(), start + from, start + to,
+                                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    }
+                    if (style.isStrikethrough()) {
+                        body.setSpan(new StrikethroughSpan(), start + from, start + to,
+                                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    }
+                    if (style.isSuperscript() || style.isSubscript()) {
+                        body.setSpan(style.isSuperscript() ? new SuperscriptSpan() : new SubscriptSpan(),
+                                start + from, start + to,
+                                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        body.setSpan(new RelativeSizeSpan(0.75f), start + from, start + to,
+                                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    }
+                }
+            }
             if (line.isChecked()) {
                 body.setSpan(new StrikethroughSpan(), start, body.length(),
                         android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
