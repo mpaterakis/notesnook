@@ -31,6 +31,7 @@ import { useSettingStore } from "../../stores/use-setting-store";
 import { NotesnookModule } from "../../utils/notesnook-module";
 import { DefaultAppStyles } from "../../utils/styles";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { getWidgetBody } from "../../services/widget-note-body";
 
 const NoteItem = (props: {
   id: string | number;
@@ -42,12 +43,16 @@ const NoteItem = (props: {
   return (
     <TouchableOpacity
       activeOpacity={0.7}
-      onPress={() => {
+      onPress={async () => {
+        if (!item) return;
         const widgetId = NotesnookModule.getWidgetId();
         NotesnookModule.setString(
           "appPreview",
           String(widgetId),
-          JSON.stringify(item)
+          JSON.stringify({
+            ...item,
+            widgetBody: await getWidgetBody(item)
+          })
         );
         setTimeout(() => {
           NotesnookModule.saveAndFinish();

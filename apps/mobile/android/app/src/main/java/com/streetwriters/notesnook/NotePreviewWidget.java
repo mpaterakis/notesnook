@@ -35,8 +35,21 @@ public class NotePreviewWidget extends AppWidgetProvider {
             return;
         }
 
+        CharSequence body = WidgetUtils.getWidgetBody(note);
+        if (note.getWidgetBody() != null && body.length() == 0) {
+            // Android keeps the launcher slot allocated, but an empty note should be invisible
+            // and inert rather than looking like a clickable blank card.
+            views.setViewVisibility(R.id.open_note, View.GONE);
+            views.setOnClickPendingIntent(R.id.open_note, null);
+            appWidgetManager.updateAppWidget(appWidgetId, views);
+            return;
+        }
+
+        // The launcher may reapply this RemoteViews instance after an empty note hid the card.
+        // Explicitly restore the card before updating its contents.
+        views.setViewVisibility(R.id.open_note, View.VISIBLE);
         views.setTextViewText(R.id.widget_title, note.getTitle());
-        views.setTextViewText(R.id.widget_body, WidgetUtils.getWidgetBody(note));
+        views.setTextViewText(R.id.widget_body, body);
         // Once the user shrinks the widget down to a single row there is no room for the preview
         // text, and a clipped half-line of it looks like a rendering glitch.
         views.setViewVisibility(R.id.widget_body,
